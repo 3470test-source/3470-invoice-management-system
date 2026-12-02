@@ -571,43 +571,129 @@ function displayPayments(){
 }
 
 
-function createPagination(){
+function createPagination() {
 
-    const pagination=document.getElementById("pagination");
+    const pagination = document.getElementById("pagination");
 
-    pagination.innerHTML="";
+    pagination.innerHTML = "";
 
-    const totalPages=Math.ceil(allPayments.length/rowsPerPage);
+    const totalPages = Math.ceil(allPayments.length / rowsPerPage);
 
-    if(currentPage>1){
+    if (totalPages <= 1) return;
 
-        pagination.innerHTML+=`
+    /*--- Create page button ---*/
+    function createButton(label, page, active = false, disabled = false) {
 
-        <button onclick="changePage(${currentPage-1})">Previous</button>
+        const btn = document.createElement("button");
 
-        `;
+        btn.type = "button";
+
+        btn.innerText = label;
+
+        if (active) {
+            btn.classList.add("active");
+        }
+
+        btn.disabled = disabled;
+
+        btn.onclick = () => {
+
+            if (page < 1 || page > totalPages) return;
+
+            currentPage = page;
+
+            displayPayments();
+
+        };
+
+        pagination.appendChild(btn);
 
     }
 
-    for(let i=1;i<=totalPages;i++){
+    /*--- Previous button ---*/
+    createButton(
+        "Previous",
+        currentPage - 1,
+        false,
+        currentPage === 1
+    );
 
-        pagination.innerHTML+=`
+    /*--- Page numbers ---*/
+    let pages = [];
 
-        <button class="${i===currentPage?'active':''}" onclick="changePage(${i})"> ${i}</button>
+    if (totalPages <= 4) {
 
-        `;
+        pages = Array.from(
+            { length: totalPages },
+            (_, i) => i + 1
+        );
 
     }
 
-    if(currentPage<totalPages){
+    else if (currentPage <= 3) {
 
-        pagination.innerHTML+=`
-
-        <button onclick="changePage(${currentPage+1})">Next</button>
-
-        `;
+        pages = [1, 2, 3, "...", totalPages];
 
     }
+
+    else if (currentPage >= totalPages - 2) {
+
+        pages = [
+            1,
+            "...",
+            totalPages - 2,
+            totalPages - 1,
+            totalPages
+        ];
+
+    }
+
+    else {
+
+        pages = [
+            1,
+            "...",
+            currentPage,
+            "...",
+            totalPages
+        ];
+
+    }
+
+    /*--- Display page numbers and dots ---*/
+    pages.forEach(page => {
+
+        if (page === "...") {
+
+            const dots = document.createElement("span");
+
+            dots.className = "dots";
+
+            dots.innerText = "...";
+
+            pagination.appendChild(dots);
+
+        }
+
+        else {
+
+            createButton(
+                page,
+                page,
+                page === currentPage
+            );
+
+        }
+
+    });
+
+    /*--- Next button ---*/
+    createButton(
+        "Next",
+        currentPage + 1,
+        false,
+        currentPage === totalPages
+    );
 
 }
 

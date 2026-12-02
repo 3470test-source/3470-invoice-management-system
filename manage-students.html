@@ -373,6 +373,8 @@ let allStudents = [];
 
 let currentPage = 1;
 
+let currentStudents = [];
+
 const rowsPerPage = 10;
 
 async function loadStudents(){
@@ -387,6 +389,8 @@ async function loadStudents(){
 }
 
 function displayStudents(students){
+
+    currentStudents = students;
 
     const tbody = document.getElementById("studentTableBody");
 
@@ -440,7 +444,9 @@ function displayStudents(students){
     setupPagination(students);
 }
 
-function setupPagination(students){
+
+
+function setupPagination(students) {
 
     const pagination = document.getElementById("pagination");
 
@@ -448,68 +454,86 @@ function setupPagination(students){
 
     const pageCount = Math.ceil(students.length / rowsPerPage);
 
-    if(pageCount <= 1) return;
+    if (pageCount <= 1) return;
 
-    /*-- Previous --*/
-    const prev = document.createElement("button");
-
-    prev.innerText = "Previous";
-
-    prev.disabled = currentPage === 1;
-
-    prev.onclick = ()=>{
-
-        currentPage--;
-
-        displayStudents(students);
-
-    };
-
-    pagination.appendChild(prev);
-
-    /*-- Numbers --*/
-    for(let i=1;i<=pageCount;i++){
+    /*--- Create pagination buttons ---*/
+    function createButton(label, page, active = false, disabled = false) {
 
         const btn = document.createElement("button");
 
-        btn.innerText = i;
+        btn.innerText = label;
 
-        if(i===currentPage){
-
+        if (active) {
             btn.classList.add("active");
-
         }
 
-        btn.onclick = ()=>{
+        btn.disabled = disabled;
 
-            currentPage=i;
-
-            displayStudents(students);
-
-        };
+        btn.addEventListener("click", () => {
+            changePage(page);
+        });
 
         pagination.appendChild(btn);
-
     }
 
-    /*-- Next --*/
-    const next = document.createElement("button");
+    /*--- Create dots ---*/
+    function createDots() {
 
-    next.innerText = "Next";
+        const dots = document.createElement("span");
 
-    next.disabled = currentPage===pageCount;
+        dots.innerText = "...";
+        dots.className = "dots";
 
-    next.onclick = ()=>{
+        pagination.appendChild(dots);
+    }
 
-        currentPage++;
+    /*--- Previous ---*/
+    createButton(
+        "Previous",
+        currentPage - 1,
+        false,
+        currentPage === 1
+    );
 
-        displayStudents(students);
+    /*--- Calculate visible pages ---*/
+    const pages = new Set([
+        1,
+        currentPage - 1,
+        currentPage,
+        currentPage + 1,
+        pageCount
+    ]);
 
-    };
+    const visiblePages = [...pages]
+        .filter(page => page >= 1 && page <= pageCount)
+        .sort((a, b) => a - b);
 
-    pagination.appendChild(next);
+    let previousPage = 0;
 
+    visiblePages.forEach(page => {
+
+        if (page - previousPage > 1) {
+            createDots();
+        }
+
+        createButton(
+            page,
+            page,
+            currentPage === page
+        );
+
+        previousPage = page;
+    });
+
+    /*--- Next ---*/
+    createButton(
+        "Next",
+        currentPage + 1,
+        false,
+        currentPage === pageCount
+    );
 }
+
 
 
 /*--- Search Field - JS ---*/
@@ -772,6 +796,28 @@ overlay.addEventListener("click", () => {
 
 });
 </script>
+
+
+
+<script>
+   
+function changePage(page) {
+
+    const totalPages = Math.ceil(currentStudents.length / rowsPerPage);
+
+    if (page < 1 || page > totalPages) {
+        return;
+    }
+
+    currentPage = page;
+
+    /*--- Display the selected page without fetching again ---*/
+    displayStudents(currentStudents);
+
+}
+
+</script>
+
 
 </body>
 </html>    

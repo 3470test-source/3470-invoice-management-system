@@ -383,101 +383,196 @@ loadReports();
 
 }
 
-function displayReports(data){
+
+function displayReports(data) {
 
     const tbody = document.getElementById("invoiceReportBody");
 
-    tbody.innerHTML="";
+    tbody.innerHTML = "";
 
-    if(data.length===0){
+    /*--- No invoice found ---*/
+    if (data.length === 0) {
 
-        tbody.innerHTML=`
-        <tr>
-            <td colspan="6" style="text-align:center;padding:20px;color:red;font-weight:bold;">No Invoice Found</td>
-        </tr>
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6"
+                    style="text-align:center;padding:20px;color:red;font-weight:bold;">
+                    No Invoice Found
+                </td>
+            </tr>
         `;
+
+        document.getElementById("pagination").innerHTML = "";
 
         return;
     }
 
-    const start = (currentPage-1)*rowsPerPage;
+    const start = (currentPage - 1) * rowsPerPage;
 
-    const end = start+rowsPerPage;
+    const end = start + rowsPerPage;
 
-    const pageData = data.slice(start,end);
+    const pageData = data.slice(start, end);
 
-    pageData.forEach(invoice=>{
+    pageData.forEach(invoice => {
 
-        const status = Number(invoice.pending_amount)<=0
-        ?"Paid"
-        :"Pending";
+        const status = Number(invoice.pending_amount) <= 0
+            ? "Paid"
+            : "Pending";
 
-        const badge =
-        status==="Paid"
-        ?"InvoiceReport-paid"
-        :"InvoiceReport-pending";
+        const badge = status === "Paid"
+            ? "InvoiceReport-paid"
+            : "InvoiceReport-pending";
 
-        tbody.innerHTML+=`
+        tbody.innerHTML += `
+            <tr>
+                <td>${invoice.invoice_no}</td>
+                <td>${invoice.student_name}</td>
+                <td>${invoice.course}</td>
+                <td>₹${invoice.course_fee}</td>
 
-        <tr>
-            <td>${invoice.invoice_no}</td>
-            <td>${invoice.student_name}</td>
-            <td>${invoice.course}</td>
-            <td>₹${invoice.course_fee}</td>
-            <td>
-                <span class="${badge}">${status}</span>
-            </td>
-            <td>
-                ${formatDate(invoice.invoice_date)}
-            </td>
-        </tr>
+                <td>
+                    <span class="${badge}">${status}</span>
+                </td>
 
+                <td>${formatDate(invoice.invoice_date)}</td>
+            </tr>
         `;
 
     });
 
+    /*--- Update pagination ---*/
+    createPagination(data);
+
 }
 
 
-function createPagination(data){
 
-    const totalPages = Math.ceil(data.length/rowsPerPage);
+function createPagination(data) {
 
     const pagination = document.getElementById("pagination");
 
-    pagination.innerHTML="";
+    pagination.innerHTML = "";
 
-    if(totalPages<=1){
-        return;
+    const totalPages = Math.ceil(data.length / rowsPerPage);
+
+    if (totalPages <= 1) return;
+
+    /*--- Create page button ---*/
+    function createButton(label, page, active = false, disabled = false) {
+
+        const btn = document.createElement("button");
+
+        btn.type = "button";
+
+        btn.innerText = label;
+
+        if (active) {
+            btn.classList.add("active");
+        }
+
+        btn.disabled = disabled;
+
+        btn.onclick = () => {
+
+            if (page < 1 || page > totalPages) return;
+
+            currentPage = page;
+
+            displayReports(filteredInvoices);
+
+        };
+
+        pagination.appendChild(btn);
+
     }
 
-    if(currentPage>1){
+    /*--- Previous button ---*/
+    createButton(
+        "Previous",
+        currentPage - 1,
+        false,
+        currentPage === 1
+    );
 
-        pagination.innerHTML += `
-        <button onclick="changePage(${currentPage-1},filteredInvoices)">
-            Previous
-        </button>`;
+    /*--- Page numbers ---*/
+    let pages = [];
+
+    if (totalPages <= 4) {
+
+        pages = Array.from(
+            { length: totalPages },
+            (_, i) => i + 1
+        );
+
     }
 
-    for(let i=1;i<=totalPages;i++){
+    else if (currentPage <= 3) {
 
-        pagination.innerHTML += `
-        <button
-        class="${i===currentPage?'active':''}"
-        onclick="changePage(${i},filteredInvoices)">
-            ${i}
-        </button>`;
+        pages = [1, 2, 3, "...", totalPages];
+
     }
 
-    if(currentPage<totalPages){
+    else if (currentPage >= totalPages - 2) {
 
-        pagination.innerHTML += `
-        <button onclick="changePage(${currentPage+1},filteredInvoices)">
-            Next
-        </button>`;
+        pages = [
+            1,
+            "...",
+            totalPages - 2,
+            totalPages - 1,
+            totalPages
+        ];
+
     }
+
+    else {
+
+        pages = [
+            1,
+            "...",
+            currentPage,
+            "...",
+            totalPages
+        ];
+
+    }
+
+    /*--- Display page numbers and dots ---*/
+    pages.forEach(page => {
+
+        if (page === "...") {
+
+            const dots = document.createElement("span");
+
+            dots.className = "dots";
+
+            dots.innerText = "...";
+
+            pagination.appendChild(dots);
+
+        }
+
+        else {
+
+            createButton(
+                page,
+                page,
+                page === currentPage
+            );
+
+        }
+
+    });
+
+    /*--- Next button ---*/
+    createButton(
+        "Next",
+        currentPage + 1,
+        false,
+        currentPage === totalPages
+    );
 
 }
+
 
 
 function changePage(page,data){

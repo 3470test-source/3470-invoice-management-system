@@ -5564,34 +5564,175 @@
                                     Table preview & next button 
                             ======================================== */
  
+
 .pagination {
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:8px;
-  margin-top:20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin: 20px 0;
+  padding: 0 10px;
+  box-sizing: border-box;
 }
 
 .pagination button {
-  padding:6px 12px;
-  border:none;
-  background:#0d6efd;
-  color:#fff;
-  cursor:pointer;
-  border-radius:4px;
+  background: #0875ed;
+  color: #fff;
+  border: none;
+  padding: 7px 13px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 34px;
+  min-height: 34px;
+  transition: background 0.2s ease;
 }
 
-.pagination button:hover {
-  background:#084298;
+.pagination button:hover:not(:disabled) {
+  background: #084298;
 }
 
 .pagination button.active {
-  background:#198754;
+  background: #198754;
+  color: #fff;
+  font-weight: 600;
 }
 
 .pagination button:disabled {
-  background:#ccc;
-  cursor:not-allowed;
+  background: #ccc;
+  color: #fff;
+  cursor: not-allowed;
+}
+
+.pagination .dots {
+  padding: 5px 3px;
+  font-weight: bold;
+  color: #333;
+  font-size: 14px;
+}
+
+
+                        /* =================================================
+                                  RESPONSIVE -  preview & next button 
+                        ================================================= */
+
+                        
+/*--- 768px - 1024px ---*/
+@media (min-width: 768px) and (max-width: 1024px) {
+
+    .pagination {
+        gap: 6px;
+        padding: 0 8px;
+    }
+
+    .pagination button {
+        padding: 6px 10px;
+        font-size: 13px;
+        min-width: 31px;
+        min-height: 32px;
+    }
+
+    .pagination .dots {
+        font-size: 13px;
+    }
+
+}
+
+
+/*--- 415px - 767px ---*/
+@media (min-width: 415px) and (max-width: 767px) {
+
+    .pagination {
+        gap: 5px;
+        padding: 0 5px;
+    }
+
+    .pagination button {
+        padding: 6px 9px;
+        font-size: 12px;
+        min-width: 29px;
+        min-height: 30px;
+        border-radius: 4px;
+    }
+
+    .pagination .dots {
+        font-size: 12px;
+        padding: 3px;
+    }
+
+}
+
+
+/*--- 375px - 414px ---*/
+@media (min-width: 375px) and (max-width: 414px) {
+
+    .pagination {
+        gap: 4px;
+        padding: 0 4px;
+    }
+
+    .pagination button {
+        padding: 5px 7px;
+        font-size: 11px;
+        min-width: 27px;
+        min-height: 29px;
+    }
+
+    .pagination .dots {
+        font-size: 11px;
+        padding: 2px;
+    }
+
+}
+
+
+/*--- 360px - 374px ---*/
+@media (min-width: 360px) and (max-width: 374px) {
+
+    .pagination {
+        gap: 3px;
+        padding: 0 3px;
+    }
+
+    .pagination button {
+        padding: 5px 6px;
+        font-size: 10px;
+        min-width: 25px;
+        min-height: 28px;
+    }
+
+    .pagination .dots {
+        font-size: 10px;
+        padding: 2px;
+    }
+
+}
+
+
+/*--- 320px - 359px ---*/
+@media (max-width: 359px) {
+
+    .pagination {
+        gap: 3px;
+        padding: 0 2px;
+    }
+
+    .pagination button {
+        padding: 4px 5px;
+        font-size: 9px;
+        min-width: 23px;
+        min-height: 26px;
+        border-radius: 3px;
+    }
+
+    .pagination .dots {
+        font-size: 10px;
+        padding: 1px;
+    }
+
 }
 
 

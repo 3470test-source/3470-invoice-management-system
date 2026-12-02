@@ -364,7 +364,7 @@ function displayInvoices(invoices){
 
         tbody.innerHTML = `
         <tr>
-            <td colspan="4" style="text-align:center; color:red; font-weight:bold; padding:15px;">
+            <td colspan="8" style="text-align:center; color:red; font-weight:bold; padding:15px;">
                 No Invoice Found
             </td>
         </tr>
@@ -421,74 +421,118 @@ function displayInvoices(invoices){
 
 }
 
-function setupPagination(invoices){
 
-    const pagination=document.getElementById("pagination");
+function setupPagination(invoices) {
 
-    pagination.innerHTML="";
+    const pagination = document.getElementById("pagination");
 
-    const totalPages=Math.ceil(invoices.length/rowsPerPage);
+    pagination.innerHTML = "";
 
-    if(totalPages<=1) return;
+    const totalPages = Math.ceil(invoices.length / rowsPerPage);
 
-    /*-- Previous --*/
-    const prev=document.createElement("button");
+    if (totalPages <= 1) return;
 
-    prev.innerText="Previous";
+    /*--- Create pagination button ---*/
+    function createButton(label, page, active = false, disabled = false) {
 
-    prev.disabled=currentPage===1;
+        const btn = document.createElement("button");
 
-    prev.onclick=()=>{
+        btn.type = "button";
+        btn.innerText = label;
 
-        currentPage--;
-
-        displayInvoices(invoices);
-
-    };
-
-    pagination.appendChild(prev);
-
-    /*-- Page Numbers --*/
-    for(let i=1;i<=totalPages;i++){
-
-        const btn=document.createElement("button");
-
-        btn.innerText=i;
-
-        if(i===currentPage){
-
+        if (active) {
             btn.classList.add("active");
-
         }
 
-        btn.onclick=()=>{
+        btn.disabled = disabled;
 
-            currentPage=i;
+        btn.addEventListener("click", () => {
+
+            if (page < 1 || page > totalPages) return;
+
+            currentPage = page;
 
             displayInvoices(invoices);
 
-        };
+        });
 
         pagination.appendChild(btn);
+    }
+
+    /*--- Previous button ---*/
+    createButton(
+        "Previous",
+        currentPage - 1,
+        false,
+        currentPage === 1
+    );
+
+    /*--- Calculate visible page numbers ---*/
+    let pages = [];
+
+    if (totalPages <= 4) {
+
+        for (let i = 1; i <= totalPages; i++) {
+            pages.push(i);
+        }
+
+    } else if (currentPage <= 3) {
+
+        pages = [1, 2, 3, "...", totalPages];
+
+    } else if (currentPage >= totalPages - 2) {
+
+        pages = [
+            1,
+            "...",
+            totalPages - 2,
+            totalPages - 1,
+            totalPages
+        ];
+
+    } else {
+
+        pages = [
+            1,
+            "...",
+            currentPage,
+            "...",
+            totalPages
+        ];
 
     }
 
-    /*-- Next --*/
-    const next=document.createElement("button");
+    /*--- Display page numbers ---*/
+    pages.forEach(page => {
 
-    next.innerText="Next";
+        if (page === "...") {
 
-    next.disabled=currentPage===totalPages;
+            const dots = document.createElement("span");
 
-    next.onclick=()=>{
+            dots.className = "dots";
+            dots.innerText = "...";
 
-        currentPage++;
+            pagination.appendChild(dots);
 
-        displayInvoices(invoices);
+        } else {
 
-    };
+            createButton(
+                page,
+                page,
+                page === currentPage
+            );
 
-    pagination.appendChild(next);
+        }
+
+    });
+
+    /*--- Next button ---*/
+    createButton(
+        "Next",
+        currentPage + 1,
+        false,
+        currentPage === totalPages
+    );
 
 }
 

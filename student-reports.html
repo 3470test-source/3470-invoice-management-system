@@ -426,45 +426,143 @@ function displayStudents(students){
 }
 
 
-function createPagination(data){
 
-    const totalPages = Math.ceil(data.length / rowsPerPage);
+/*-- Create Pagination --*/
+function createPagination(data){
 
     const pagination = document.getElementById("pagination");
 
     pagination.innerHTML = "";
 
+    const totalPages = Math.ceil(filteredStudents.length / rowsPerPage);
+
     if(totalPages <= 1){
         return;
     }
 
-    if(currentPage > 1){
+    /*--- Create pagination button ---*/
+    function addButton(label, page, disabled = false, active = false){
 
-        pagination.innerHTML += `
-        <button onclick="changePage(${currentPage-1})">
-            Previous
-        </button>`;
+        const button = document.createElement("button");
+
+        button.textContent = label;
+
+        if(active){
+            button.classList.add("active");
+        }
+
+        button.disabled = disabled;
+
+        if(!disabled && !active){
+
+            button.addEventListener("click", ()=>{
+
+                changePage(page);
+
+            });
+
+        }
+
+        pagination.appendChild(button);
+
     }
 
-    for(let i=1;i<=totalPages;i++){
+    /*--- Create dots ---*/
+    function addDots(){
 
-        pagination.innerHTML += `
-        <button
-        class="${i===currentPage?'active':''}"
-        onclick="changePage(${i})">
-            ${i}
-        </button>`;
+        const dots = document.createElement("span");
+
+        dots.className = "pagination-dots";
+
+        dots.textContent = "...";
+
+        pagination.appendChild(dots);
+
     }
 
-    if(currentPage < totalPages){
+    /*--- Previous button ---*/
+    addButton(
+        "Previous",
+        currentPage - 1,
+        currentPage === 1
+    );
 
-        pagination.innerHTML += `
-        <button onclick="changePage(${currentPage+1})">
-            Next
-        </button>`;
+    /*--- Page number logic ---*/
+    let pages = [];
+
+    if(totalPages <= 5){
+
+        for(let i = 1; i <= totalPages; i++){
+
+            pages.push(i);
+
+        }
+
     }
+
+    else if(currentPage <= 3){
+
+        pages = [1, 2, 3, "...", totalPages];
+
+    }
+
+    else if(currentPage >= totalPages - 2){
+
+        pages = [
+            1,
+            "...",
+            totalPages - 2,
+            totalPages - 1,
+            totalPages
+        ];
+
+    }
+
+    else{
+
+        pages = [
+            1,
+            "...",
+            currentPage - 1,
+            currentPage,
+            currentPage + 1,
+            "...",
+            totalPages
+        ];
+
+    }
+
+    /*--- Display page numbers ---*/
+    pages.forEach(page=>{
+
+        if(page === "..."){
+
+            addDots();
+
+        }
+
+        else{
+
+            addButton(
+                page,
+                page,
+                false,
+                page === currentPage
+            );
+
+        }
+
+    });
+
+    /*--- Next button ---*/
+    addButton(
+        "Next",
+        currentPage + 1,
+        currentPage === totalPages
+    );
 
 }
+
 
 
 function changePage(page){
