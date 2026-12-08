@@ -678,7 +678,7 @@ db.query(
             __dirname,
             "..",
             "image",
-            "Logo3470-health3-removebg-preview.png"
+            "Companty-Logo.png"
         );
 
         /*--- Signature image ---*/
@@ -688,6 +688,15 @@ db.query(
             "image",
             "Receipt.png"
         );
+
+        /*--- Company Stamp image ---*/
+        const stampPath = path.join(
+            __dirname,
+            "..",
+            "image",
+            "Company-Stamp.png"
+        );
+
 
             console.log("Logo Path:", logoPath);
             console.log("Logo Exists:", fs.existsSync(logoPath));
@@ -716,7 +725,7 @@ db.query(
                 doc.image(
                     logoPath,
                     40,
-                    20,
+                    30,
                     {
                         width:130
                     }
@@ -738,7 +747,7 @@ db.query(
         .fillColor("black")
         .text("No: 3/373, MCN Tower, 1st & 2nd Floor,", 40, 105);
 
-        doc.text("OMR Mettukuppam, Chennai,", 40, 120);
+        doc.text("OMR Mettukuppam, Chennai - 600097,", 40, 120);
 
         doc.text("Tamil Nadu, India.", 40, 135);
 
@@ -750,8 +759,8 @@ db.query(
         doc.text(":", 75, 155);
         doc.text(":", 75, 170);
 
-        doc.text("+91 9876543210", 85, 155);
-        doc.text("info@3470healthcare.com", 85, 170);
+        doc.text("+91 8778346428", 85, 155);
+        doc.text("3470healthcare@gmail.com", 85, 170);
 
         doc
         .lineWidth(1)
@@ -773,18 +782,25 @@ db.query(
         .fillColor("black");
 
         doc.font("Helvetica-Bold");
-        doc.text("Invoice No", 370, 105);
-        doc.text("Invoice Date", 370, 135);
-        doc.text("Due Date", 370, 165);
+        doc.text("Invoice No", 370, 95);
+        doc.text("GST", 370, 115);
+        doc.text("PAN", 370, 135);
+        doc.text("Invoice Date", 370, 155);
+        doc.text("Due Date", 370, 175);
 
         doc.font("Helvetica");
-        doc.text(":", 440, 105);
+        doc.text(":", 440, 95);
+        doc.text(":", 440, 115);
         doc.text(":", 440, 135);
-        doc.text(":", 440, 165);
+        doc.text(":", 440, 155);
+        doc.text(":", 440, 175);
 
-        doc.text(invoice.invoice_no, 450, 105);
-        doc.text(formatDate(invoice.invoice_date), 450, 135);
-        doc.text(formatDate(invoice.due_date), 450, 165);
+        doc.text(invoice.invoice_no, 450, 95);
+        doc.text("33AABCZ8997R1Z2", 450, 115);
+        doc.text("AABCZ8997R", 450, 135);
+        doc.text(formatDate(invoice.invoice_date), 450, 155);
+        doc.text(formatDate(invoice.due_date), 450, 175);
+
 
     /* ====================================
                 BILL TO
@@ -1031,12 +1047,35 @@ db.query(
                 SIGNATURE
     ==================================== */
 
-        try{
 
-            if(fs.existsSync(signPath)){
+    /*-- LEFT SIDE: COMPANY STAMP --*/
+    try{
 
-                doc.image(
-                    signPath,
+        if(fs.existsSync(stampPath)){
+
+            doc.image(stampPath,
+            75,
+            620,
+            {
+                width:90
+            }
+        );
+
+    }
+
+    }catch(error){
+
+        console.log("Stamp Image Error:", error.message);
+
+    }
+
+
+    /*-- RIGHT SIDE: AUTHORIZED SIGNATURE --*/
+    try{
+
+        if(fs.existsSync(signPath)){
+
+            doc.image(signPath,
                     410,
                     590,
                     {
@@ -1055,6 +1094,8 @@ db.query(
 
         }
 
+
+       /*-- AUTHORIZED SIGNATORY DETAILS --*/
        doc.fontSize(10);
 
         doc.text("For 3470 Healthcare Pvt Ltd", 400, 645,
@@ -1064,6 +1105,7 @@ db.query(
         doc.text("Authorized Signatory", 400, 660,
             { width: 150, align: "center" }
         );
+
 
     /* ====================================
                 FOOTER
